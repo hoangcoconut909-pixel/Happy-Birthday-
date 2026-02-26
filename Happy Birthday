@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>🎉 Chúc mừng sinh nhật</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+    font-family:Arial,sans-serif;
+    height:100vh;
+}
+
+h1{
+    position:absolute;
+    top:40px;
+    width:100%;
+    text-align:center;
+    font-size:48px;
+    color:white;
+    opacity:0;
+    transition:opacity 1s;
+    z-index:5;
+}
+h1.show{opacity:1}
+
+.cake{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:160px;
+    cursor:pointer;
+    transition:0.4s;
+    z-index:5;
+}
+.cake.hide{
+    opacity:0;
+    transform:translate(-50%,-50%) scale(0);
+    pointer-events:none;
+}
+
+/* ICON PHÁO */
+.launcher{
+    position:fixed;
+    bottom:10px;
+    font-size:64px;
+    transition:transform 0.12s ease;
+    z-index:4;
+}
+#leftLauncher{left:10px}
+#rightLauncher{right:10px}
+
+/* PHÁO GIẤY */
+.confetti{
+    position:fixed;
+    width:8px;
+    height:18px; /* dài hơn một chút */
+    pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="title">🎉 Chúc mừng sinh nhật 🎉</h1>
+<div class="cake" id="cake">🎂</div>
+
+<div class="launcher" id="leftLauncher">🎉</div>
+<div class="launcher" id="rightLauncher">🎉</div>
+
+<script>
+/* ===== CẤU HÌNH ===== */
+const colors=["#ff0a54","#ff477e","#ffd166","#06d6a0","#118ab2"];
+const confettis=[];
+const gravity=0.25;
+
+/* ===== TẠO PHÁO GIẤY ===== */
+function createConfetti(x,y,vx,vy){
+    const el=document.createElement("div");
+    el.className="confetti";
+    el.style.backgroundColor=colors[Math.random()*colors.length|0];
+    el.style.left=x+"px";
+    el.style.top=y+"px";
+    document.body.appendChild(el);
+
+    confettis.push({
+        el,
+        x,y,
+        vx,vy,
+        drift:(Math.random()*0.04+0.01), // gió
+        sway:Math.random()*0.06+0.04,   // lắc
+        angle:Math.random()*360,
+        vr:Math.random()*4-2
+    });
+}
+
+/* ===== ANIMATION ===== */
+function animate(){
+    for(let i=confettis.length-1;i>=0;i--){
+        const c=confettis[i];
+
+        c.vy+=gravity;
+        c.vx+=Math.sin(c.angle*0.02)*c.drift;
+
+        c.x+=c.vx;
+        c.y+=c.vy;
+
+        c.angle+=c.vr;
+
+        c.el.style.left=c.x+"px";
+        c.el.style.top=c.y+"px";
+        c.el.style.transform=`rotate(${c.angle}deg)`;
+
+        if(c.y>window.innerHeight+40){
+            c.el.remove();
+            confettis.splice(i,1);
+        }
+    }
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== CLICK BÁNH ===== */
+document.getElementById("cake").onclick=()=>{
+    document.getElementById("cake").classList.add("hide");
+    document.getElementById("title").classList.add("show");
+
+    const left=document.getElementById("leftLauncher");
+    const right=document.getElementById("rightLauncher");
+
+    const start=Date.now();
+    const shoot=setInterval(()=>{
+        /* ICON NẢY – XOAY ĐỐI CHIỀU */
+        left.style.transform="translateY(-8px) rotate(-12deg)";
+        right.style.transform="translateY(-8px) rotate(12deg)";
+        setTimeout(()=>{
+            left.style.transform="";
+            right.style.transform="";
+        },100);
+
+        /* BẮN PHÁO */
+        for(let i=0;i<3;i++){
+            createConfetti(
+                20,
+                window.innerHeight,
+                Math.random()*4+4,
+                -(Math.random()*10+14)
+            );
+            createConfetti(
+                window.innerWidth-20,
+                window.innerHeight,
+                -(Math.random()*4+4),
+                -(Math.random()*10+14)
+            );
+        }
+
+        if(Date.now()-start>4000){
+            clearInterval(shoot);
+
+            /* PHÁO GIẤY RƠI TỰ NHIÊN */
+            setInterval(()=>{
+                for(let i=0;i<6;i++){
+                    createConfetti(
+                        Math.random()*window.innerWidth,
+                        -20,
+                        Math.random()*1.5-0.75,
+                        Math.random()*1.5
+                    );
+                }
+            },120);
+        }
+    },40);
+};
+</script>
+
+</body>
+</html>
